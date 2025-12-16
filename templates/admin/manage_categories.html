@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Collections | Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex align-items-center justify-content-between mb-5">
+        <div>
+            <h1 class="display-6 fw-bold">
+                <i class="fas fa-tags me-2" style="color: var(--crimson);"></i>
+                Manage Collections
+            </h1>
+            <p class="text-muted">Organize your articles into thematic collections</p>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-2"></i>
+            Back to Dashboard
+        </a>
+    </div>
+    
+    <div class="row">
+        <!-- Create New Category -->
+        <div class="col-lg-4 mb-4 mb-lg-0">
+            <div class="card border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">
+                        <i class="fas fa-plus-circle me-2" style="color: var(--crimson);"></i>
+                        Create New Collection
+                    </h5>
+                    
+                    <form method="POST" action="{{ url_for('admin_categories') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Collection Name *</label>
+                            {{ form.name(class="form-control", placeholder="e.g., Literary Essays") }}
+                            {% if form.name.errors %}
+                            <div class="text-danger small mt-2">
+                                {% for error in form.name.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Description (Optional)</label>
+                            {{ form.description(class="form-control", rows="3", 
+                                                placeholder="Brief description of this collection...") }}
+                        </div>
+                        
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Tips -->
+            <div class="card border-0 mt-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-lightbulb me-2" style="color: var(--amber);"></i>
+                        Collection Tips
+                    </h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle me-2" style="color: var(--sage);"></i>
+                            Keep names clear and descriptive
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle me-2" style="color: var(--sage);"></i>
+                            5-8 collections is ideal for navigation
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle me-2" style="color: var(--sage);"></i>
+                            Collections can be reorganized anytime
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Existing Categories -->
+        <div class="col-lg-8">
+            <div class="card border-0">
+                <div class="card-body p-0">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-folder-open me-2" style="color: var(--crimson);"></i>
+                            Current Collections ({{ categories|length }})
+                        </h5>
+                    </div>
+                    
+                    {% if categories %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="border-top: none;">Name</th>
+                                    <th style="border-top: none;">Description</th>
+                                    <th style="border-top: none;">Articles</th>
+                                    <th style="border-top: none;">Created</th>
+                                    <th style="border-top: none;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for category in categories %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-folder me-2" style="color: var(--crimson);"></i>
+                                            <strong>{{ category.name }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ category.description or 'No description' }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge" 
+                                              style="background: rgba(139, 0, 0, 0.1); color: var(--crimson);">
+                                            {{ category.posts|length }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ category.created_at.strftime('%b %d, %Y') }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('category_posts', slug=category.slug) }}" 
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <button class="btn btn-outline-primary btn-sm" 
+                                                    onclick="editCategory({{ category.id }}, '{{ category.name }}', '{{ category.description }}')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-sm" 
+                                                    onclick="deleteCategory({{ category.id }}, '{{ category.name }}')"
+                                                    {% if category.posts|length > 0 %}disabled{% endif %}>
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x mb-3" style="color: var(--parchment);"></i>
+                        <h5 class="text-muted">No collections yet</h5>
+                        <p class="text-muted">Create your first collection to organize articles</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            {% if categories %}
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card border-0">
+                        <div class="card-body p-3">
+                            <div class="text-center">
+                                <div class="h4 fw-bold" style="color: var(--crimson);">
+                                    {{ total_articles }}
+                                </div>
+                                <small class="text-muted">Total Articles</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-0">
+                        <div class="card-body p-3">
+                            <div class="text-center">
+                                <div class="h4 fw-bold" style="color: var(--rust);">
+                                    {{ categories|length }}
+                                </div>
+                                <small class="text-muted">Collections</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Collection</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm" method="POST">
+                    <input type="hidden" name="category_id" id="editCategoryId">
+                    <div class="mb-3">
+                        <label class="form-label">Collection Name</label>
+                        <input type="text" class="form-control" id="editCategoryName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="editCategoryDescription" name="description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveCategory()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function editCategory(id, name, description) {
+    document.getElementById('editCategoryId').value = id;
+    document.getElementById('editCategoryName').value = name;
+    document.getElementById('editCategoryDescription').value = description || '';
+    
+    const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+    editModal.show();
+}
+
+function saveCategory() {
+    const form = document.getElementById('editForm');
+    const formData = new FormData(form);
+    
+    fetch('/admin/categories/edit', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.message || 'Error saving category');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error saving category');
+    });
+}
+
+function deleteCategory(id, name) {
+    if (confirm(`Are you sure you want to delete the collection "${name}"? This action cannot be undone.`)) {
+        fetch(`/admin/categories/delete/${id}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message || 'Error deleting category');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting category');
+        });
+    }
+}
+</script>
+
+<style>
+.table th {
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border-light) !important;
+}
+
+.table td {
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.card-header {
+    border-bottom: 1px solid var(--border-light);
+}
+</style>
+{% endblock %}

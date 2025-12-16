@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}The Thought Journal | Literary & Lifestyle Journal{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="mb-4 fade-in-up">The Thought Journal</h1>
+        <p class="lead fade-in-up" style="animation-delay: 0.2s;">
+            A cozy corner where every lesson, memory, and thought finds its page, a journal of all I’ve learned so far.
+        </p>
+        <div class="fade-in-up" style="animation-delay: 0.4s;">
+            <a href="{{ url_for('content') }}" class="btn btn-primary btn-lg me-3">
+                <i class="fas fa-book-open me-2"></i>
+                Explore Library
+            </a>
+            <a href="#featured" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-feather-alt me-2"></i>
+                Latest Writings
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Our Collections -->
+<section class="py-5" style="background: var(--parchment);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="mb-3">
+                <i class="fas fa-books me-2" style="color: var(--crimson);"></i>
+                My Collections
+            </h2>
+            <p class="lead">Browse through curated topics of interest</p>
+        </div>
+
+        <div class="category-grid">
+            {% for category in categories[:6] %}
+            <a href="{{ url_for('category_posts', slug=category.slug) }}" class="category-item">
+                <div class="category-icon floating">
+                    {% if 'literary' in category.slug %}
+                        <i class="fas fa-book"></i>
+                    {% elif 'philosophy' in category.slug %}
+                        <i class="fas fa-feather-alt"></i>
+                    {% elif 'seasonal' in category.slug %}
+                        <i class="fas fa-leaf"></i>
+                    {% elif 'academic' in category.slug %}
+                        <i class="fas fa-graduation-cap"></i>
+                    {% elif 'cozy' in category.slug %}
+                        <i class="fas fa-home-heart"></i>
+                    {% elif 'book' in category.slug %}
+                        <i class="fas fa-book-open"></i>
+                    {% else %}
+                        <i class="fas fa-star"></i>
+                    {% endif %}
+                </div>
+                <div class="category-title">{{ category.name }}</div>
+                <div class="category-count">{{ category.posts|length }} articles</div>
+                <div class="category-desc">{{ category.description or 'Explore articles in this collection' }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Latest Posts -->
+<section id="featured" class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h2>
+                    <i class="fas fa-pen-nib me-2" style="color: var(--crimson);"></i>
+                    Recent Writings
+                </h2>
+                <p class="text-muted mb-0">Fresh ink on the page</p>
+            </div>
+            <a href="{{ url_for('content') }}" class="btn btn-outline-primary">
+                View All <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+
+        {% if latest_posts %}
+        <div class="row g-4">
+            {% for post in latest_posts %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 border-0">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="category-badge">{{ post.category.name }}</span>
+                            <small class="text-muted">
+                                <i class="far fa-calendar me-1"></i>
+                                {{ post.created_at.strftime('%b %d') }}
+                            </small>
+                        </div>
+                        <h3 class="h5 card-title mb-3">
+                            <a href="{{ url_for('post_detail', post_id=post.id) }}" 
+                               class="text-decoration-none text-dark">
+                                {{ post.title }}
+                            </a>
+                        </h3>
+                        <p class="card-text text-muted mb-4" style="font-family: var(--font-serif);">
+                            {{ post.excerpt or (post.content[:140] + '...') }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                {% if post.author.picture %}
+                                <img src="{{ post.author.picture }}" 
+                                     class="rounded-circle me-2" 
+                                     width="32" height="32" 
+                                     alt="{{ post.author.name }}"
+                                     style="border: 2px solid var(--crimson);">
+                                {% else %}
+                                <div class="rounded-circle d-flex align-items-center justify-content-center me-2"
+                                     style="width: 32px; height: 32px; background: var(--crimson);">
+                                    <i class="fas fa-user text-white"></i>
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">{{ post.author.name.split(' ')[0] }}</small>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fas fa-heart me-1" style="color: var(--crimson);"></i> 
+                                <span class="me-3">{{ post.likes }}</span>
+                                <i class="fas fa-comment me-1" style="color: var(--text-muted);"></i> 
+                                {{ post.comments|length }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-feather-alt fa-4x mb-3" style="color: var(--parchment);"></i>
+            <h4 class="text-muted">No articles yet</h4>
+            <p class="text-muted mb-4">Check back soon for new writings</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Newsletter -->
+<section class="py-5" style="background: var(--parchment-warm);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="mb-4">
+                    <i class="fas fa-scroll me-2" style="color: var(--rust);"></i>
+                    The Monthly Dispatch
+                </h2>
+                <p class="lead mb-4">
+                    Receive monthly essays, literary finds, and autumnal reflections delivered to your inbox.
+                </p>
+                
+                <form class="row g-3 justify-content-center" id="newsletterForm">
+                    <div class="col-md-6">
+                        <input type="email" class="form-control form-control-lg" 
+                               placeholder="Your email address..." required>
+                    </div>
+                    <div class="col-md-auto">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-feather-alt me-2"></i>
+                            Subscribe
+                        </button>
+                    </div>
+                </form>
+                
+                <p class="small mt-3" style="color: var(--text-muted);">
+                    <i class="fas fa-lock me-1"></i>
+                    We respect your privacy. Unsubscribe anytime.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quote -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <blockquote class="text-center">
+                    <p class="fs-3 fst-italic" style="color: var(--text-dark);">
+                        "{{ quote.text if quote else 'No quote available' }}"
+                    </p>
+                    <footer class="mt-3" style="color: var(--text-muted);">
+                        — {{ quote.author if quote else 'Unknown' }}
+                    </footer>
+                </blockquote>
+                
+                <!-- Debug: Show when quote was last updated -->
+                <small class="text-muted d-block mt-3">
+                    Quote ID: {{ quote.id if quote else 'N/A' }}
+                </small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Newsletter form handling
+document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = this.querySelector('input[type="email"]').value;
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.innerHTML = '<span class="loading"></span> Subscribing...';
+    submitBtn.disabled = true;
+    
+    setTimeout(() => {
+        submitBtn.innerHTML = '<i class="fas fa-check me-2"></i> Subscribed!';
+        submitBtn.classList.replace('btn-primary', 'btn-success');
+        setTimeout(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            submitBtn.classList.replace('btn-success', 'btn-primary');
+            this.reset();
+            showToast('Thank you for subscribing!', 'success');
+        }, 3000);
+    }, 1500);
+});
+</script>
+{% endblock %}

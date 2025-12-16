@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Verify Account{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="max-width: 450px; margin: 4rem auto; padding: 3rem; background: var(--parchment-warm); border-radius: 12px; box-shadow: var(--shadow-medium);">
+    <h2 style="font-family: var(--font-display); color: var(--crimson); margin-bottom: 2rem;">
+        Verify Your Account
+    </h2>
+
+    <p style="margin-bottom: 2rem; color: var(--text-muted);">
+        We have sent a verification code to <strong>{{ email }}</strong>. Enter it below to activate your account.
+    </p>
+
+    <form method="POST" action="{{ url_for('verify', email=email) }}">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group" style="margin-bottom: 2rem;">
+            {{ form.code.label(class="form-label") }}
+            {{ form.code(class="form-control", placeholder="Enter verification code") }}
+        </div>
+
+        <div class="form-group" style="text-align: center;">
+            {{ form.submit(class="btn btn-primary btn-block") }}
+        </div>
+    </form>
+
+    <p style="text-align:center; margin-top: 1.5rem; color: var(--text-muted);">
+        Didn't receive the code? 
+        <a href="{{ url_for('register') }}" style="color: var(--crimson); text-decoration: underline;">Register again</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Library | The Thought Journal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <h1 class="mb-3">The Library</h1>
+        <p class="lead">
+            Browse our collection of essays, stories, and reflections
+        </p>
+    </div>
+    
+    <div class="row">
+        <!-- Category Sidebar -->
+        <div class="col-lg-3 mb-4 mb-lg-0">
+            <div class="card border-0 sticky-top" style="top: 100px;">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="fas fa-filter me-2" style="color: var(--crimson);"></i>
+                        Collections
+                    </h5>
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('content') }}" 
+                           class="list-group-item list-group-item-action border-0 py-2 px-0 
+                                  {% if not active_category %}active{% endif %}">
+                            All Writings
+                            <span class="badge bg-light text-dark float-end">{{ total_posts }}</span>
+                        </a>
+                        {% for cat in categories %}
+                        <a href="{{ url_for('category_posts', slug=cat.slug) }}" 
+                           class="list-group-item list-group-item-action border-0 py-2 px-0 
+                                  {% if active_category == cat.slug %}active{% endif %}">
+                            {{ cat.name }}
+                            <span class="badge bg-light text-dark float-end">{{ cat.posts|length }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Posts Grid -->
+        <div class="col-lg-9">
+            {% if active_category %}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="h3 mb-1">{{ active_category_obj.name }}</h2>
+                    <p class="text-muted mb-0">{{ active_category_obj.description }}</p>
+                </div>
+                <a href="{{ url_for('content') }}" class="btn btn-sm btn-outline-primary">
+                    View All Collections
+                </a>
+            </div>
+            {% endif %}
+            
+            <div class="row">
+                {% for post in posts %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 border-0">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="category-badge">
+                                    {{ post.category.name }}
+                                </span>
+                                <small class="text-muted">{{ post.created_at.strftime('%b %d') }}</small>
+                            </div>
+                            
+                            <h3 class="h5 card-title mb-3">
+                                <a href="{{ url_for('post_detail', post_id=post.id) }}" 
+                                   class="text-decoration-none text-dark">
+                                    {{ post.title }}
+                                </a>
+                            </h3>
+                            
+                            <p class="card-text text-muted mb-4">
+                                {{ post.excerpt or post.content[:120] ~ '...' }}
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    {% if post.author.picture %}
+                                    <img src="{{ post.author.picture }}" 
+                                         class="rounded-circle me-2" 
+                                         width="28" height="28" 
+                                         alt="{{ post.author.name }}">
+                                    {% endif %}
+                                    <small class="text-muted">{{ post.author.name.split(' ')[0] }}</small>
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="fas fa-heart me-1" style="color: var(--crimson);"></i> {{ post.likes }}
+                                    <i class="fas fa-clock ms-3 me-1"></i> {{ post.read_time or '5' }} min
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x mb-3" style="color: var(--parchment);"></i>
+                        <h4 class="text-muted">No writings found</h4>
+                        <p class="text-muted mb-4">
+                            {% if active_category %}
+                                No articles in this collection yet.
+                            {% else %}
+                                No articles published yet.
+                            {% endif %}
+                        </p>
+                        {% if current_user.is_admin %}
+                        <a href="{{ url_for('create_post') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>
+                            Write First Article
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+            <nav aria-label="Page navigation" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page - 1 }}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for p in range(1, total_pages + 1) %}
+                    <li class="page-item {% if p == page %}active{% endif %}">
+                        <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+                    
+                    {% if page < total_pages %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page + 1 }}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.list-group-item.active {
+    background-color: rgba(139, 0, 0, 0.05) !important;
+    color: var(--crimson) !important;
+    border-left: 3px solid var(--crimson);
+}
+</style>
+{% endblock %}

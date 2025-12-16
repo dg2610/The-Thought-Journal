@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} | The Thought Journal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Reading Progress -->
+    <div class="progress mb-4" style="height: 3px; background: var(--parchment);">
+        <div class="progress-bar" id="readingProgress" role="progressbar" 
+             style="width: 0%; background: linear-gradient(90deg, var(--crimson), var(--rust));">
+        </div>
+    </div>
+    
+    <article class="article-content">
+        <!-- Back Button -->
+        <div class="mb-4">
+            <a href="{{ url_for('category_posts', slug=post.category.slug) }}" 
+               class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>
+                Back to {{ post.category.name }}
+            </a>
+        </div>
+        
+        <!-- Article Header -->
+        <header class="mb-5">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <span class="category-badge">
+                    <i class="fas fa-bookmark me-1"></i>
+                    {{ post.category.name }}
+                </span>
+                <div class="text-muted">
+                    <i class="far fa-calendar me-1"></i>
+                    {{ post.created_at.strftime('%B %d, %Y') }}
+                    {% if post.updated_at != post.created_at %}
+                    <span class="ms-3">
+                        <i class="fas fa-edit me-1"></i>
+                        Updated {{ post.updated_at.strftime('%b %d') }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <h1 class="mb-4">{{ post.title }}</h1>
+            
+            <!-- Author & Interaction -->
+            <div class="d-flex align-items-center mb-5 p-4 rounded" 
+                 style="background: var(--parchment);">
+                <div class="d-flex align-items-center me-4">
+                    {% if post.author.picture %}
+                    <img src="{{ post.author.picture }}" 
+                         class="rounded-circle me-3" 
+                         width="56" height="56" 
+                         alt="{{ post.author.name }}"
+                         style="border: 3px solid var(--crimson);">
+                    {% else %}
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+                         style="width: 56px; height: 56px; background: var(--crimson);">
+                        <i class="fas fa-quill fa-lg text-white"></i>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <div class="fw-bold fs-5" style="color: var(--text-dark);">
+                            {{ post.author.name }}
+                        </div>
+                        <small class="text-muted">
+                            <i class="fas fa-pen-nib me-1"></i>
+                            {{ post.author.posts|length }} articles
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <!-- Like Button -->
+                    <div class="text-center">
+                        <button id="likeBtn" class="btn" data-post-id="{{ post.id }}">
+                            <i class="fas fa-heart {% if user_has_liked %}fas{% else %}far{% endif %} fa-lg"></i>
+                        </button>
+                        <div id="likeCount" class="mt-1">{{ post.likes }}</div>
+                    </div>
+                    
+                    <!-- Share Button -->
+                    <button class="btn btn-outline-primary" onclick="shareArticle()">
+                        <i class="fas fa-share-alt me-2"></i>
+                        Share
+                    </button>
+                </div>
+            </div>
+            
+            {% if post.excerpt %}
+            <!-- Excerpt -->
+            <div class="p-4 mb-4 rounded" 
+                 style="background: var(--parchment-warm); border-left: 4px solid var(--crimson);">
+                <div class="d-flex">
+                    <i class="fas fa-quote-right fa-lg me-3 mt-1" style="color: var(--crimson);"></i>
+                    <div>
+                        <p class="mb-0 fst-italic fs-5" style="color: var(--text-dark);">
+                            {{ post.excerpt }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </header>
+        
+        <!-- Article Content -->
+        <div class="post-content mb-5">
+            {{ post.content|safe }}
+        </div>
+        
+        <!-- Tags -->
+        {% if post.tags %}
+        <div class="mb-5">
+            <h5 class="mb-3">
+                <i class="fas fa-tags me-2" style="color: var(--crimson);"></i>
+                Tags
+            </h5>
+            <div class="d-flex flex-wrap gap-2">
+                {% for tag in post.tags.split(',') %}
+                <span class="badge" style="background: var(--parchment); color: var(--text-brown); 
+                       border: 1px solid var(--border-light);">
+                    #{{ tag.strip() }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Author Bio -->
+        <div class="card border-0 mb-5" style="background: var(--parchment);">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-3 text-center mb-3 mb-md-0">
+                        {% if post.author.picture %}
+                        <img src="{{ post.author.picture }}" 
+                             class="rounded-circle" 
+                             width="80" height="80" 
+                             alt="{{ post.author.name }}"
+                             style="border: 4px solid var(--crimson);">
+                        {% else %}
+                        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto"
+                             style="width: 80px; height: 80px; background: var(--crimson);">
+                            <i class="fas fa-quill fa-2x text-white"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-9">
+                        <h5 class="mb-2">About {{ post.author.name.split(' ')[0] }}</h5>
+                        <p class="mb-2" style="color: var(--text-medium);">
+                            {{ post.author.bio or 'Writer and thinker exploring literature, philosophy, and the beauty of seasonal living.' }}
+                        </p>
+                        <div class="d-flex gap-3">
+                            <small class="text-muted">
+                                <i class="fas fa-book me-1"></i>
+                                {{ post.author.posts|length }} published works
+                            </small>
+                            <small class="text-muted">
+                                <i class="fas fa-mug-hot me-1"></i>
+                                Currently sipping: Autumn spice tea
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </article>
+    
+    <!-- Comments Section -->
+    <div class="mt-5 pt-5 border-top">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>
+                <i class="fas fa-comments me-2" style="color: var(--crimson);"></i>
+                Conversation ({{ post.comments|length }})
+            </h3>
+            <button class="btn btn-sm btn-outline-primary" onclick="scrollToComments()">
+                <i class="fas fa-plus me-1"></i> Join Discussion
+            </button>
+        </div>
+        
+        <!-- Add Comment Form -->
+        {% if current_user.is_authenticated %}
+        <div class="card border-0 mb-4" id="commentForm"
+             style="background: var(--parchment);">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: var(--text-dark);">
+                            Share your thoughts
+                        </label>
+                        <textarea name="content" class="form-control" rows="4" 
+                                  placeholder="What resonated with you? What questions arose?"
+                                  style="font-family: var(--font-serif);"
+                                  required></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>
+                            Commenting as <strong>{{ current_user.name }}</strong>
+                        </small>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            Post Comment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <!-- Sign in prompt -->
+        <div class="card border-0 mb-4" 
+             style="background: var(--parchment);">
+            <div class="card-body text-center p-4">
+                <i class="fas fa-comment-dots fa-3x mb-3" style="color: var(--crimson);"></i>
+                <h5 style="color: var(--text-dark);">Join the Conversation</h5>
+                <p class="text-muted mb-3">Sign in to share your perspective</p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary">
+                    <i class="fas fa-key me-2"></i>
+                    Sign In
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Comments List -->
+        <div id="commentsList">
+            {% for comment in post.comments if comment.is_approved %}
+            <div class="comment-card">
+                <div class="comment-author">
+                    <div class="d-flex align-items-center">
+                        {% if comment.author.picture %}
+                        <img src="{{ comment.author.picture }}" 
+                             class="rounded-circle me-2" 
+                             width="40" height="40" 
+                             alt="{{ comment.author.name }}"
+                             style="border: 2px solid var(--crimson);">
+                        {% else %}
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-2"
+                             style="width: 40px; height: 40px; background: var(--crimson);">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        {% endif %}
+                        <span>{{ comment.author.name }}</span>
+                    </div>
+                </div>
+                <div class="comment-date">
+                    {{ comment.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                </div>
+                <div class="comment-content" style="color: var(--text-brown);">
+                    {{ comment.content }}
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-comments fa-3x mb-3" style="color: var(--parchment);"></i>
+                <h5 class="text-muted">No comments yet</h5>
+                <p class="text-muted">Be the first to share your thoughts!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Related Posts -->
+    {% if related_posts %}
+    <div class="mt-5 pt-5 border-top">
+        <h3 class="mb-4">You Might Also Enjoy</h3>
+        <div class="row">
+            {% for related in related_posts[:3] %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 border-0">
+                    <div class="card-body">
+                        <small class="text-muted d-block mb-2">
+                            {{ related.created_at.strftime('%b %d') }}
+                        </small>
+                        <h5 class="card-title">
+                            <a href="{{ url_for('post_detail', post_id=related.id) }}" 
+                               class="text-decoration-none text-dark">
+                                {{ related.title }}
+                            </a>
+                        </h5>
+                        <p class="card-text text-muted small">
+                            {{ related.excerpt[:80] }}...
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Reading progress
+window.addEventListener('scroll', function() {
+    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrolled = (winScroll / height) * 100;
+    document.getElementById('readingProgress').style.width = scrolled + '%';
+});
+
+// Like functionality
+document.getElementById('likeBtn').addEventListener('click', async function() {
+    const postId = this.dataset.postId;
+    const likeIcon = this.querySelector('i');
+    const likeCount = document.getElementById('likeCount');
+    
+    try {
+        const response = await fetch(`/like/${postId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+        
+        const data = await response.json();
+        
+        // Update like count
+        likeCount.textContent = data.likes;
+        
+        // Update icon
+        if (data.liked) {
+            likeIcon.classList.remove('far');
+            likeIcon.classList.add('fas');
+            this.style.background = 'var(--crimson)';
+            this.querySelector('i').style.color = 'white';
+        } else {
+            likeIcon.classList.remove('fas');
+            likeIcon.classList.add('far');
+            this.style.background = 'white';
+            this.querySelector('i').style.color = 'var(--crimson)';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+});
+
+// Share functionality
+function shareArticle() {
+    const title = document.title;
+    const url = window.location.href;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            url: url
+        });
+    } else {
+        navigator.clipboard.writeText(`${title}\n${url}`).then(() => {
+            alert('Link copied to clipboard!');
+        });
+    }
+}
+
+// Scroll to comments
+function scrollToComments() {
+    const commentForm = document.getElementById('commentForm');
+    if (commentForm) {
+        commentForm.scrollIntoView({ behavior: 'smooth' });
+        const textarea = commentForm.querySelector('textarea');
+        if (textarea) {
+            textarea.focus();
+        }
+    }
+}
+</script>
+{% endblock %}

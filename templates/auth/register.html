@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="max-width: 450px; margin: 4rem auto; padding: 3rem; background: var(--parchment-warm); border-radius: 12px; box-shadow: var(--shadow-medium);">
+    <h2 style="font-family: var(--font-display); color: var(--crimson); margin-bottom: 2rem;">
+        Create Account
+    </h2>
+
+    <form method="POST" action="{{ url_for('register') }}">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control") }}
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control") }}
+        </div>
+
+        <!-- Password with hover/focus rules -->
+        <div class="form-group password-wrapper" style="margin-bottom: 1.5rem;">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-control", id="password", autocomplete="new-password") }}
+
+            <div class="password-tooltip">
+                <ul>
+                    <li id="rule-length">At least 8 characters</li>
+                    <li id="rule-upper">One uppercase letter</li>
+                    <li id="rule-lower">One lowercase letter</li>
+                    <li id="rule-number">One number</li>
+                    <li id="rule-special">One special character</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Confirm password with match hint -->
+        <div class="form-group" style="margin-bottom: 2rem;">
+            {{ form.confirm_password.label(class="form-label") }}
+            {{ form.confirm_password(class="form-control", id="confirm_password", autocomplete="new-password") }}
+            <small id="confirmMatch" style="display:none; font-size:0.85rem; margin-top:0.3rem;"></small>
+        </div>
+
+        <div class="form-group" style="text-align: center;">
+            {{ form.submit(class="btn btn-primary btn-block") }}
+        </div>
+    </form>
+
+    <p style="text-align:center; margin-top: 1.5rem; color: var(--text-muted);">
+        Already have an account?
+        <a href="{{ url_for('login') }}" style="color: var(--crimson); text-decoration: underline;">
+            Login
+        </a>
+    </p>
+</div>
+
+<style>
+.password-wrapper {
+    position: relative;
+}
+
+.password-tooltip {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    display: none;
+    z-index: 50;
+}
+
+.password-wrapper:hover .password-tooltip,
+.password-wrapper:focus-within .password-tooltip {
+    display: block;
+}
+
+.password-tooltip ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.85rem;
+}
+
+.password-tooltip li {
+    color: #b00020;
+    transition: color 0.2s ease;
+}
+</style>
+
+{% endblock %}
